@@ -1,6 +1,6 @@
 import dirigera
 from dataclasses import dataclass
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from typing import List
 from datetime import datetime
 
@@ -41,6 +41,19 @@ class WaterSensor:
     battery: int
     last_seen: datetime
     id: str
+
+
+@dataclass
+class LightControlRequest:
+    id: str
+
+
+@dataclass
+class LightControlResponse:
+    success: bool
+    message: str
+    light_name: str
+    is_on: bool
 
 
 hub_token: str
@@ -158,3 +171,40 @@ def get_magnets():
 @app.get('/water_sensors', response_model=List[WaterSensor])
 def get_water_sensors():
     return fetch_water_sensors()
+
+
+@app.post('/lights/on', response_model=LightControlResponse)
+def turn_on_light(request: LightControlRequest):
+    try:
+        light = dirigera_hub.get_light_by_id(request.id)
+        light.set_light(True)
+
+        return LightControlResponse(
+            success=True,
+            message="Light turned on",
+            light_name=light.attributes.custom_name,
+            is_on=True
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post('/lights/off', response_model=LightControlResponse)
+def turn_off_light(request: LightControlRequest):
+    try:
+        light = dirigera_hub.get_light_by_id(request.id)
+        light.set_light(False)
+
+        return LightControlResponse(
+            success=True,
+            message="Light turned off",
+            light_name=light.attributes.custom_name,
+            is_on=False
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
