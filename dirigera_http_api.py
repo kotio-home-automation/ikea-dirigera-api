@@ -17,11 +17,11 @@ class Light:
 @dataclass
 class Sensor:
     name: str
-    temperature: float
-    humidity: int
-    pm25: int
-    voc: int
-    co2: int
+    temperature: float | None
+    humidity: int | None
+    pm25: int | None
+    voc: int | None
+    co2: int | None
     last_seen: datetime
     id: str
 
@@ -104,12 +104,16 @@ def fetch_sensors() -> List[Sensor]:
     my_sensors: List[Sensor] = []
 
     for sensor in sensors:
+
+        temperature = None if sensor.attributes.current_temperature is None else round(sensor.attributes.current_temperature, 2)
+
         current_sensor = Sensor(
             sensor.attributes.custom_name,
-            sensor.attributes.current_temperature,
+            temperature,
             sensor.attributes.current_r_h,
             sensor.attributes.current_p_m25,
             sensor.attributes.voc_index,
+            sensor.attributes.current_c_o2,
             sensor.last_seen,
             sensor.id
         )
