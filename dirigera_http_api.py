@@ -21,6 +21,7 @@ class Sensor:
     humidity: int
     pm25: int
     voc: int
+    co2: int
     last_seen: datetime
     id: str
 
@@ -87,7 +88,7 @@ def fetch_lights() -> List[Light]:
     for light in lights:
         current_light = Light(
             light.attributes.custom_name,
-            light.attributes.light_level,
+            light.attributes.light_level or 100,
             light.attributes.is_on,
             light.last_seen,
             light.id
@@ -127,7 +128,7 @@ def fetch_magnets() -> List[Magnet]:
         current_magnet = Magnet(
             sensor.attributes.custom_name,
             sensor.attributes.is_open,
-            sensor.attributes.battery_percentage,
+            sensor.attributes.battery_percentage or 0,
             sensor.last_seen,
             sensor.id
         )
@@ -146,7 +147,7 @@ def fetch_water_sensors() -> List[WaterSensor]:
         current_ws = WaterSensor(
             sensor.attributes.custom_name,
             sensor.attributes.water_leak_detected,
-            sensor.attributes.battery_percentage,
+            sensor.attributes.battery_percentage or 0,
             sensor.last_seen,
             sensor.id
         )
