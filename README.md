@@ -32,3 +32,10 @@ fastapi dev dirigera_http_api.py
  ```sh
 fastapi run dirigera_http_api.py
 ```
+
+### Running tests
+
+```sh
+source python_venv/bin/activate
+pytest tests/
+```
