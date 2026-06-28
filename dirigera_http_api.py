@@ -49,6 +49,12 @@ class LightControlRequest:
 
 
 @dataclass
+class BrightnessControlRequest:
+    id: str
+    level: int
+
+
+@dataclass
 class LightControlResponse:
     success: bool
     message: str
@@ -202,6 +208,24 @@ def turn_off_light(request: LightControlRequest):
             message="Light turned off",
             light_name=light.attributes.custom_name,
             is_on=False
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post('/lights/brightness', response_model=LightControlResponse)
+def set_light_brightness(request: BrightnessControlRequest):
+    try:
+        light = dirigera_hub.get_light_by_id(request.id)
+        light.set_light_level(request.level)
+
+        return LightControlResponse(
+            success=True,
+            message=f"Light brightness set to {request.level}",
+            light_name=light.attributes.custom_name,
+            is_on=light.attributes.is_on
         )
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))

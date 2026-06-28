@@ -1,2 +1,4 @@
 dirigera
 fastapi[standard]
+pytest
+httpx
